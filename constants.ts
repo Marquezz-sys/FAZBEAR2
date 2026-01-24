@@ -1,19 +1,19 @@
-
 import { CameraId, AnimatronicId } from './types';
 
-export const NIGHT_DURATION_MS = 360000; // 6 minutes per night
-export const HOUR_DURATION_MS = 60000; // 1 minute per hour
-export const TICK_RATE_MS = 1000; // Logic tick every second
+export const NIGHT_DURATION_MS = 360000; 
+export const HOUR_DURATION_MS = 60000; 
+export const TICK_RATE_MS = 1000;
 
-export const BATTERY_DRAIN_BASE = 0.05;
-export const BATTERY_DRAIN_FLASHLIGHT = 0.2;
-export const BATTERY_DRAIN_CAMERA = 0.1;
+// Consumo de bateria
+export const BATTERY_DRAIN_BASE = 0.035;
+export const BATTERY_DRAIN_FLASHLIGHT = 0.22;
+export const BATTERY_DRAIN_CAMERA = 0.14;
 
 export const INITIAL_ANIMATRONICS = [
-  { id: AnimatronicId.FREDDY, name: 'Freddy Fazbear', position: CameraId.CAM_09, aggression: 10, lastMoveTime: 0 },
-  { id: AnimatronicId.BONNIE, name: 'Bonnie', position: CameraId.CAM_09, aggression: 10, lastMoveTime: 0 },
-  { id: AnimatronicId.CHICA, name: 'Chica', position: CameraId.CAM_09, aggression: 10, lastMoveTime: 0 },
-  { id: AnimatronicId.FOXY, name: 'Foxy', position: CameraId.CAM_08, aggression: 10, lastMoveTime: 0 },
+  { id: AnimatronicId.FREDDY, name: 'Freddy Fazbear', position: CameraId.CAM_09, aggression: 3, lastMoveTime: 0 },
+  { id: AnimatronicId.BONNIE, name: 'Bonnie', position: CameraId.CAM_09, aggression: 4, lastMoveTime: 0 },
+  { id: AnimatronicId.CHICA, name: 'Chica', position: CameraId.CAM_09, aggression: 4, lastMoveTime: 0 },
+  { id: AnimatronicId.FOXY, name: 'Foxy', position: CameraId.CAM_08, aggression: 5, lastMoveTime: 0 },
   { id: AnimatronicId.PUPPET, name: 'The Puppet', position: CameraId.CAM_11, aggression: 10, lastMoveTime: 0 }
 ];
 
