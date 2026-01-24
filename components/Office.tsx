@@ -1,5 +1,6 @@
-import React, { useState, useEffect } from 'react';
-import { GameStatus, Animatronic } from '../types';
+
+import React, { useState, useEffect, useRef } from 'react';
+import { GameStatus, Animatronic, AnimatronicId } from '../types';
 import AnimatronicSprite from './AnimatronicSprite';
 import { playSound } from './AudioManager';
 
@@ -11,97 +12,115 @@ interface OfficeProps {
 
 const Office: React.FC<OfficeProps> = ({ status, animatronics, onPan }) => {
   const [offsetX, setOffsetX] = useState(0);
-  const [lights, setLights] = useState({ left: false, right: false });
+  const spottedRef = useRef<Set<AnimatronicId>>(new Set());
 
   useEffect(() => {
     const handleMouseMove = (e: MouseEvent) => {
       if (status.cameraOpen) return;
       const x = (e.clientX / window.innerWidth) - 0.5;
-      setOffsetX(x * -700);
+      setOffsetX(x * -300);
       onPan(x);
     };
     window.addEventListener('mousemove', handleMouseMove);
     return () => window.removeEventListener('mousemove', handleMouseMove);
   }, [status.cameraOpen, onPan]);
 
-  const toggleLight = (side: 'left' | 'right', on: boolean) => {
-    if (on && status.battery > 0) playSound('flashlight');
-    setLights(prev => ({ ...prev, [side]: on && status.battery > 0 }));
-  };
-
+  const inOffice = animatronics.filter(a => a.position === 'OFFICE');
   const inLeftVent = animatronics.find(a => a.position === 'VENT_LEFT');
   const inRightVent = animatronics.find(a => a.position === 'VENT_RIGHT');
   const inHallway = animatronics.find(a => a.position === 'HALLWAY');
-  const inOffice = animatronics.find(a => a.position === 'OFFICE');
+
+  useEffect(() => {
+    if (status.flashlightOn) {
+      let foundNew = false;
+      const currentSpotted = new Set<AnimatronicId>();
+      if (inLeftVent) currentSpotted.add(inLeftVent.id);
+      if (inRightVent) currentSpotted.add(inRightVent.id);
+      if (inHallway) currentSpotted.add(inHallway.id);
+
+      currentSpotted.forEach(id => {
+        if (!spottedRef.current.has(id)) foundNew = true;
+      });
+
+      if (foundNew) {
+        playSound('stinger');
+      }
+      spottedRef.current = currentSpotted;
+    } else {
+      spottedRef.current.clear();
+    }
+  }, [status.flashlightOn, inLeftVent, inRightVent, inHallway]);
+
+  const displayHour = status.time === 0 ? 12 : status.time;
 
   return (
     <div 
-      className="h-full relative transition-transform duration-75 flex items-center justify-center bg-zinc-950"
+      className="h-full relative transition-transform duration-75 ease-out flex items-center justify-center bg-black"
       style={{ 
-        width: '220vw', 
-        marginLeft: '-60vw',
+        width: '140vw', 
+        marginLeft: '-20vw',
         transform: `translateX(${offsetX}px)`,
-        filter: status.maskOn ? 'brightness(0.3) sepia(0.4) contrast(1.2)' : 'none'
+        filter: status.maskOn ? 'sepia(0.8) brightness(0.4) contrast(1.2)' : 'none'
       }}
     >
-      {/* DUTO ESQUERDO */}
-      <div className={`absolute left-[12%] w-72 h-[500px] border-b-8 border-x-4 border-zinc-900 flex flex-col items-center justify-end pb-20 transition-all ${lights.left ? 'bg-zinc-800/20 shadow-[inset_0_0_80px_rgba(255,255,220,0.3)]' : 'bg-black'}`}>
-         {lights.left && inLeftVent && (
-            <div className="mb-10 scale-150 animate-pulse">
-               <AnimatronicSprite id={inLeftVent.id} scale={5} className="brightness-110 drop-shadow-[0_0_15px_white]" />
+      <div className="absolute inset-0 bg-[#0a0a0a] flex items-center justify-center">
+        <div className="w-[35%] h-[75%] bg-black border-x-8 border-zinc-900 shadow-[0_0_80px_rgba(0,0,0,1)] relative overflow-hidden">
+          {status.flashlightOn && (
+            <div className="absolute inset-0 bg-yellow-500/10 flex items-center justify-center">
+              <div className="absolute inset-0 bg-[radial-gradient(circle,rgba(255,255,200,0.2)_0%,transparent_75%)]"></div>
+              {inHallway && (
+                <AnimatronicSprite 
+                  id={inHallway.id} 
+                  scale={8} 
+                  className="brightness-[0.4] contrast-150 drop-shadow-[0_0_20px_rgba(255,255,255,0.2)]" 
+                />
+              )}
             </div>
-         )}
-         <button 
-           onMouseDown={() => toggleLight('left', true)} 
-           onMouseUp={() => toggleLight('left', false)}
-           onMouseLeave={() => toggleLight('left', false)}
-           className="w-32 h-16 bg-zinc-800 border-4 border-zinc-700 text-sm font-black uppercase hover:bg-zinc-700 active:bg-blue-600 shadow-2xl rounded-lg select-none"
-         >
-           Light
-         </button>
+          )}
+        </div>
       </div>
 
-      {/* CORREDOR CENTRAL */}
-      <div className="w-[35%] h-[75%] bg-black border-x-[20px] border-zinc-900 relative shadow-[0_0_100px_rgba(0,0,0,1)]">
-        {status.flashlightOn && inHallway && !status.maskOn && (
-          <div className="absolute inset-0 flex items-center justify-center bg-yellow-50/5">
-            <div className="relative">
-               <div className="absolute inset-0 bg-white/5 blur-3xl scale-150"></div>
-               <AnimatronicSprite id={inHallway.id} scale={7} className="opacity-40 grayscale brightness-75" />
-            </div>
+      <div className="absolute bottom-0 w-full flex justify-between px-32 pb-10 z-10">
+        <div className="relative">
+          <div className="w-80 h-72 bg-zinc-900 border-t-8 border-zinc-800 shadow-2xl"></div>
+          <div className="absolute -right-24 bottom-0 w-48 h-48 bg-black border-4 border-zinc-900">
+             {status.flashlightOn && inLeftVent && (
+               <div className="w-full h-full bg-yellow-100/15 flex items-center justify-center">
+                 <AnimatronicSprite id={inLeftVent.id} scale={4} className="brightness-75 contrast-125" />
+               </div>
+             )}
           </div>
-        )}
-        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-black/20 to-black/90"></div>
+        </div>
+
+        <div className="relative">
+          <div className="w-80 h-72 bg-zinc-900 border-t-8 border-zinc-800 shadow-2xl"></div>
+          <div className="absolute -left-24 bottom-0 w-48 h-48 bg-black border-4 border-zinc-900">
+             {status.flashlightOn && inRightVent && (
+               <div className="w-full h-full bg-yellow-100/15 flex items-center justify-center">
+                 <AnimatronicSprite id={inRightVent.id} scale={4} className="brightness-75 contrast-125" />
+               </div>
+             )}
+          </div>
+        </div>
       </div>
 
-      {/* DUTO DIREITO */}
-      <div className={`absolute right-[12%] w-72 h-[500px] border-b-8 border-x-4 border-zinc-900 flex flex-col items-center justify-end pb-20 transition-all ${lights.right ? 'bg-zinc-800/20 shadow-[inset_0_0_80px_rgba(255,255,220,0.3)]' : 'bg-black'}`}>
-         {lights.right && inRightVent && (
-            <div className="mb-10 scale-150 animate-pulse">
-               <AnimatronicSprite id={inRightVent.id} scale={5} className="brightness-110 drop-shadow-[0_0_15px_white]" />
-            </div>
-         )}
-         <button 
-           onMouseDown={() => toggleLight('right', true)} 
-           onMouseUp={() => toggleLight('right', false)}
-           onMouseLeave={() => toggleLight('right', false)}
-           className="w-32 h-16 bg-zinc-800 border-4 border-zinc-700 text-sm font-black uppercase hover:bg-zinc-700 active:bg-blue-600 shadow-2xl rounded-lg select-none"
-         >
-           Light
-         </button>
-      </div>
-
-      {/* INVASOR NO ESCRITÓRIO */}
-      {inOffice && !status.cameraOpen && !status.maskOn && (
-        <div className="absolute inset-0 z-50 flex items-center justify-center animate-[wiggle_0.4s_infinite] scale-150 pointer-events-none">
-           <AnimatronicSprite id={inOffice.id} scale={11} className="drop-shadow-[0_0_60px_rgba(0,0,0,1)]" />
+      {inOffice.length > 0 && !status.maskOn && !status.cameraOpen && (
+        <div className="absolute inset-0 z-50 flex items-center justify-center pointer-events-none">
+          <AnimatronicSprite id={inOffice[0].id} scale={15} className="animate-[jumpscare_0.1s_infinite]" />
+          <div className="absolute inset-0 bg-red-900/20 mix-blend-overlay"></div>
         </div>
       )}
 
+      <div className="absolute bottom-20 left-1/2 -translate-x-1/2 w-[600px] h-12 bg-zinc-800 border-t-4 border-zinc-700 z-20 flex justify-around items-center px-10">
+         <div className="w-12 h-16 bg-zinc-700 rounded-t-lg -mt-16 border-2 border-zinc-600"></div>
+         <div className="w-20 h-12 bg-zinc-600 rounded -mt-10 flex items-center justify-center text-sm text-green-400 font-mono font-bold tracking-widest">{displayHour} AM</div>
+         <div className="w-8 h-24 bg-zinc-700 rounded-t-full -mt-20 border-2 border-zinc-600 animate-[fan_0.1s_linear_infinite]"></div>
+      </div>
+
       <style>{`
-        @keyframes wiggle {
-          0%, 100% { transform: rotate(-3deg) scale(1.5); }
-          50% { transform: rotate(3deg) scale(1.6); }
+        @keyframes fan {
+          from { transform: rotate(0deg); }
+          to { transform: rotate(360deg); }
         }
       `}</style>
     </div>

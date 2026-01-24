@@ -1,4 +1,5 @@
 
+
 import React, { useState } from 'react';
 import { GameStatus, Animatronic, CameraId, AnimatronicId } from '../types';
 import { CAMERA_LAYOUT } from '../constants';

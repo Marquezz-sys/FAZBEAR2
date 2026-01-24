@@ -1,6 +1,8 @@
 
 export enum GameState {
+  WARNING = 'WARNING',
   TITLE = 'TITLE',
+  NEWSPAPER = 'NEWSPAPER',
   NIGHT_START = 'NIGHT_START',
   PLAYING = 'PLAYING',
   GAME_OVER = 'GAME_OVER',
@@ -35,8 +37,8 @@ export interface Animatronic {
   id: AnimatronicId;
   name: string;
   position: CameraId | 'OFFICE' | 'HALLWAY' | 'VENT_LEFT' | 'VENT_RIGHT';
-  aggression: 10;
-  lastMoveTime: 5;
+  aggression: number;
+  lastMoveTime: number;
 }
 
 export interface GameStatus {

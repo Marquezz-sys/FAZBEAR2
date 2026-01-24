@@ -43,6 +43,9 @@ const GameView: React.FC<GameViewProps> = ({ status, setStatus, animatronics, se
     setStatus(prev => ({ ...prev, flashlightOn: on }));
   };
 
+  // Convert internal 0-5 hour to 12-5 display
+  const displayHour = status.time === 0 ? 12 : status.time;
+
   return (
     <div className="w-full h-full relative overflow-hidden bg-zinc-950">
       {/* Office View */}
@@ -69,7 +72,7 @@ const GameView: React.FC<GameViewProps> = ({ status, setStatus, animatronics, se
       <div className="absolute bottom-0 left-0 w-full p-4 flex justify-between items-end pointer-events-none z-40">
         <div className="space-y-2">
            <div className="bg-black/80 px-4 py-2 border border-zinc-700 text-green-500 font-mono">
-             <div>TIME: {status.time} AM</div>
+             <div className="text-xl font-bold">{displayHour} AM</div>
              <div>BATT: {Math.ceil(status.battery)}%</div>
              <div>NIGHT: {status.night}</div>
            </div>
